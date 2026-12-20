@@ -24,35 +24,16 @@ jobs:
       - name: Grant execute permission
         run: chmod +x gradlew
 
-      - name: Build shared-domain
-        run: ./gradlew :shared-domain:build --no-daemon
+      - name: Build modules and run tests in one Gradle invocation
+        run: ./gradlew :shared-domain:build :card-service:build :deck-service:build :card-creator-service:build --continue --no-daemon --stacktrace
 
-      - name: Build & Test card-service
-        run: ./gradlew :card-service:build :card-service:test --no-daemon
-
-      - name: Build & Test deck-service
-        run: ./gradlew :deck-service:build :deck-service:test --no-daemon
-
-      - name: Build & Test card-creator-service
-        run: ./gradlew :card-creator-service:build :card-creator-service:test --no-daemon
-
-      - name: Upload card-service test report
+      - name: Upload JUnit results and HTML reports by module
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: card-service-test-report
-          path: card-service/build/reports/tests/test/
-
-      - name: Upload deck-service test report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: deck-service-test-report
-          path: deck-service/build/reports/tests/test/
-
-      - name: Upload card-creator-service test report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: card-creator-service-test-report
-          path: card-creator-service/build/reports/tests/test/
+          name: gradle-test-reports
+          path: |
+            */build/test-results/test/TEST-*.xml
+            */build/reports/tests/test/
+          if-no-files-found: warn
+          retention-days: 14
